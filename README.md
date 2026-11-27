@@ -123,7 +123,7 @@ The message is then sent as a push notification to the **RanDOM WisDOM** app.
 
 ### 📝 DynamoDB 📦
 
-The _date, model, message_ and the prompt's _voice, theme_ and _form_ are logged to the `MedelLogs2` DynamoDB table.
+The _date, model, message_ and the prompt's _voice_ and _idea_ are logged to the `MedelLogs2` DynamoDB table.
 
 👉 [MedelLogs2](https://eu-west-2.console.aws.amazon.com/dynamodbv2/home?region=eu-west-2#table?name=MedelLogs2)
 
@@ -260,7 +260,7 @@ journalctl -u medel.service -p err
 
 ## 🪵 Logging to DynamoDB 📊
 
-The application logs messages to a DynamoDB table named `MedelLogs2`. Each log entry includes a unique ID, the date, the model used, the generated message, and the voice, theme and form chosen for the prompt.
+The application logs messages to a DynamoDB table named `MedelLogs2`. Each log entry includes a unique ID, the date, the model used, the generated message, and the voice and idea chosen for the prompt.
 
 #### Counter Item ⚠️
 

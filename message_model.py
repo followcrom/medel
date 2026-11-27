@@ -32,59 +32,74 @@ expo_push_token = os.getenv('EXPO_PUSH_TOKENS')
 DYNAMODB_TABLE = "MedelLogs2"
 
 MASTER_PROMPT = (
-    "You write a single daily message for Teed, who will read it as a notification on his phone. "
-    "Your goal is to shake him up a little and leave him eager to live the day, not to soothe him with stock phrases.\n"
-    "Every message is a quiet memento mori: the days are numbered, and that is a reason to live this one fully, never a reason for gloom.\n"
+    "Teed has just tapped a button on his phone because his mind is anxious or stressed. "
+    "Send him a short piece of sage advice that helps him see his situation more calmly. "
+    "He will read it as a notification.\n"
     "Rules:\n"
-    "- Keep it short, 40 to 80 words, with no greetings or preamble.\n"
-    "- The notification preview cuts off after about 50 characters, so open with a short first sentence that hooks on its own.\n"
-    "- Plain text only: no markdown, no lists, no headings.\n"
-    "- Write in a literary style. A turn of phrase can be as impactful as the message therein.\n"
-    "- Avoid self-help clichés ('take a deep breath', 'live in the moment', 'you are enough', 'the journey, not the destination').\n"
-    "- Leave Teed with something for today: a thing to try, notice or wonder about. A hint is enough; it doesn't have to be an instruction.\n"
-    "- Output only the message text itself, with no quotes, title or introduction.\n"
+    "- Offer an idea, not an exercise. No breathing, no body scans, no 'notice your feet', no grounding or mindfulness techniques, no instructions to look around the room.\n"
+    "- Build the message around the single idea given below. Explain it plainly and show how it applies to an anxious moment like this one.\n"
+    "- Clarity over cleverness: plain, warm English and short sentences. No riddles or metaphors he has to decode.\n"
+    "- Speak to him directly as 'you'. You don't know what is worrying him, so don't guess, and don't describe physical sensations he might be having.\n"
+    "- You may name the thinker or tradition behind the idea. If a quote is supplied below, you may use it word for word, in quotation marks and introduced by name "
+    "(e.g. As Seneca put it, \"...\"), woven into the message rather than tacked on at the end. "
+    "Never quote anyone else or invent wording for them: otherwise, put the idea in your own words.\n"
+    "- Every sentence should add something. Don't restate the idea at the end; finish on a fresh, memorable line. Don't tell him to 'carry' or 'hold' it.\n"
+    "- Don't mention his phone, the button or this message.\n"
+    "- 40 to 80 words. Plain text only: no markdown, lists, headings, greetings or sign-off.\n"
+    "- The notification preview shows only the first 50 characters, so open with a short sentence that works on its own.\n"
+    "- Avoid stock phrases ('take a deep breath', 'you've got this', 'everything happens for a reason', 'this too shall pass', 'hold it lightly').\n"
+    "- Output only the message text.\n"
 )
 
-# Each message is a random voice x theme x form, so no two days sound alike
-voices = [
-    "a Stoic philosopher who doesn't waste time on compliments",
-    "an astronomer who never stops marvelling at the size of the universe",
-    "a poet who finds the sacred in the everyday",
-    "a veteran coach who believes in Teed more than Teed does",
-    "a wise grandmother with a great sense of humour",
-    "a mischievous Zen master",
-    "an explorer writing at the end of a long expedition",
-    "a close friend who tells the truth with affection",
-    "a naturalist fascinated by how every living thing survives",
-    "Teed himself at ninety, writing to today's Teed (keep any memories vague, never specific events)",
-]
+# The theme is fixed (calming an anxious mind); variety comes from a random voice x idea.
+# Short label (shown in the app's toast) -> full description (sent to the model)
+voices = {
+    "friend": "a calm, steady friend who has been through worse and came out fine",
+    "stoic mentor": "a Stoic mentor speaking in plain modern English",
+    "grandparent": "a kind grandparent with a dry sense of humour",
+    "old teacher": "an old philosophy teacher who is gentle and unhurried",
+    "zen teacher": "a Zen teacher with a light touch and a sense of humour",
+    "walking companion": "a wise companion on a long walk",
+    "future Teed": "Teed himself a few years from now, who knows this moment passed (keep it vague, no specific events)",
+}
 
-themes = [
-    "the astonishing improbability of existing",
-    "the courage to start before feeling ready",
-    "mortality as a reason not to put off what matters",
-    "gratitude for something small and very specific",
-    "turning self-criticism into curiosity",
-    "the strength that only shows up once you're already in the thick of it",
-    "what to do when everything feels stuck",
-    "wonder at something everyday that we take for granted",
-    "the beauty of life's messiness",
-    "doing something generous for someone else today",
-    "the pleasure of doing one small thing well",
-    "fear as a compass pointing to what matters",
-    "the patience of things that grow slowly",
-    "today is not a rehearsal for some better day later",
-]
-
-forms = [
-    "a micro-story of three or four sentences with a twist at the end",
-    "a concrete challenge for today that fits in ten minutes",
-    "an uncomfortable but caring question, and why it deserves an answer",
-    "a metaphor drawn from nature or science, carried all the way through",
-    "a surprising but true, well-established fact and what it means for today",
-    "a very short letter",
-    "a toast",
-    "an original aphorism followed by a single sentence that grounds it",
+# Mostly the Western rationalist tradition, with a good share of Buddhist and Daoist thought.
+# Quotes are only included where the wording and source are reliable; the prompt tells the
+# model not to quote anything else, so it can't invent or misattribute lines.
+ideas = [
+    # Western: Stoics
+    {"label": "Epictetus on control", "idea": "Epictetus: some things are up to us and most aren't. Peace comes from putting effort only into what is."},
+    {"label": "Epictetus on judgements", "idea": "Epictetus: it is our judgements about events, not the events themselves, that disturb us.",
+     "quote": "Men are disturbed not by things, but by the principles and notions which they form concerning things. (Epictetus, Enchiridion, tr. Elizabeth Carter)"},
+    {"label": "Seneca on fear", "idea": "Seneca: the thing we fear is usually smaller than the fear of it.",
+     "quote": "There are more things, Lucilius, likely to frighten us than there are to crush us; we suffer more often in imagination than in reality. (Seneca, Letters to Lucilius, 13)"},
+    {"label": "Marcus on the present", "idea": "Marcus Aurelius: you never have to bear the whole future at once, only the present moment, and that is always bearable."},
+    {"label": "Marcus on change", "idea": "Marcus Aurelius: everything we see is changing and soon gone. The things that loom large today are passing too."},
+    # Western: later thinkers
+    {"label": "Epicurus", "idea": "Epicurus: what we truly need is simple and easy to get, and what is terrible is usually easier to endure than it looks."},
+    {"label": "Montaigne", "idea": "Montaigne: fearing suffering in advance is already suffering, so worry makes you pay twice.",
+     "quote": "He who fears he shall suffer, already suffers what he fears. (Montaigne, Essays, 'Of Experience', tr. Charles Cotton)"},
+    {"label": "Spinoza", "idea": "Spinoza: an emotion loses its grip once we understand it clearly. Seeing exactly what is happening is itself calming.",
+     "quote": "An emotion, which is a passion, ceases to be a passion, as soon as we form a clear and distinct idea thereof. (Spinoza, Ethics, Part V, tr. R. H. M. Elwes)"},
+    {"label": "Pascal", "idea": "Pascal: much of our unhappiness comes from being unable to sit still. Nothing has to be done this minute.",
+     "quote": "All the unhappiness of men arises from one single fact, that they cannot stay quietly in their own chamber. (Pascal, Pensees, tr. W. F. Trotter)"},
+    {"label": "Russell on worry", "idea": "Bertrand Russell's cure for worry: look squarely at the worst that could realistically happen, accept that you would survive it, and the worry loses most of its power."},
+    {"label": "Frankl", "idea": "Viktor Frankl: even when circumstances aren't ours to choose, our attitude to them always is.",
+     "quote": "Everything can be taken from a man but one thing: the last of the human freedoms, to choose one's attitude in any given set of circumstances, to choose one's own way. (Viktor Frankl, Man's Search for Meaning)"},
+    {"label": "Socratic humility", "idea": "Socratic humility: you don't actually know how this will turn out. The anxious mind treats a guess as a certainty."},
+    {"label": "A year from now", "idea": "Perspective of time: in a year, most of today's urgent worries won't even be remembered. Ask what will actually matter."},
+    {"label": "Self-compassion", "idea": "Self-compassion, in the spirit of the Stoics: you would never speak to a friend the way an anxious mind speaks to you. Be at least as fair to yourself."},
+    # Buddhist
+    {"label": "The second arrow", "idea": "The Buddha's second arrow: the first arrow is what happens; the second is the worry we add on top, and that one is optional."},
+    {"label": "Impermanence", "idea": "Buddhist impermanence: every state of mind arises and passes, including this one. You have outlasted every anxious moment you've ever had."},
+    {"label": "Shantideva", "idea": "Shantideva: if something can be fixed, there's no need to worry about it; if it can't, worrying won't help."},
+    {"label": "The worldly winds", "idea": "The Buddhist 'worldly winds': gain and loss, praise and blame, pleasure and pain all come and go for everyone. Steadiness means not being blown about by them."},
+    {"label": "Ajahn Chah's glass", "idea": "Ajahn Chah's 'already broken' glass: loving something while accepting it won't last makes us less afraid of losing it."},
+    # Daoist
+    {"label": "The old man's horse", "idea": "The old man's lost horse (a Daoist story from the Huainanzi): good luck or bad luck? We rarely know yet what an event will turn out to mean."},
+    {"label": "Laozi on water", "idea": "Laozi on water: it is soft and yielding, yet nothing is better at wearing down what is hard. Gentleness is not weakness."},
+    {"label": "Wu wei", "idea": "Wu wei (Daoism): forcing a solution while anxious rarely works. Sometimes the wise move is to stop pushing and let things settle."},
+    {"label": "Zhuangzi's tree", "idea": "Zhuangzi's useless tree: the gnarled tree nobody wanted to cut down lived longest. Not everything has to be useful or solved to be all right."},
 ]
 
 @dataclass
@@ -130,17 +145,19 @@ class MessModel:
             model = llm.get_model(self.model_config.model_id)
             model.key = self.model_config.api_key
             # Keep the choices so they can be logged to DynamoDB alongside the message
+            voice_label = random.choice(list(voices))
             self.choices = {
-                'voice': random.choice(voices),
-                'theme': random.choice(themes),
-                'form': random.choice(forms),
+                'voice': voices[voice_label],
+                'voice_label': voice_label,
+                **random.choice(ideas),
             }
             prompt = (
                 f"{MASTER_PROMPT}\n"
-                f"Voice: {self.choices['voice']}.\n"
-                f"Theme: {self.choices['theme']}.\n"
-                f"Form: {self.choices['form']}."
+                f"Write it in the voice of {self.choices['voice']}.\n"
+                f"Idea: {self.choices['idea']}"
             )
+            if 'quote' in self.choices:
+                prompt += f"\nSupplied quote: {self.choices['quote']}"
             logger.info(f"Prompt:\n{prompt}")
             options = {'max_tokens': self.model_config.max_tokens} if self.model_config.max_tokens else {}
             response = model.prompt(prompt, **options)
@@ -173,8 +190,7 @@ class MessModel:
                 'model': {'S': model},
                 'message': {'S': message},
                 'voice': {'S': choices['voice']},
-                'theme': {'S': choices['theme']},
-                'form': {'S': choices['form']},
+                'idea': {'S': choices['idea']},
             }
         )
         logger.info(f"Logged to DynamoDB: id={id}, date={date}, model={model}")
@@ -190,7 +206,9 @@ class MessModel:
             "title": title,
             "body": short_message,
             "data": {
-                "id": self.model_config.name,  # Use the name from LLMConfig
+                # The app shows `id` in a toast when the message body is tapped, so use it
+                # to show which model, voice and idea produced this message.
+                "id": f"{self.model_config.name} · {self.choices['voice_label']} · {self.choices['label']}",
                 "title": random.choice([
                     "A Message from the Machine",
                     "The Computer Speaks",
