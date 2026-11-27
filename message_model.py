@@ -86,6 +86,8 @@ ideas = [
     {"label": "Russell on worry", "idea": "Bertrand Russell's cure for worry: look squarely at the worst that could realistically happen, accept that you would survive it, and the worry loses most of its power."},
     {"label": "Frankl", "idea": "Viktor Frankl: even when circumstances aren't ours to choose, our attitude to them always is.",
      "quote": "Everything can be taken from a man but one thing: the last of the human freedoms, to choose one's attitude in any given set of circumstances, to choose one's own way. (Viktor Frankl, Man's Search for Meaning)"},
+    {"label": "Hamlet on thinking", "idea": "Shakespeare's Hamlet: 'good' and 'bad' are verdicts the mind adds, not facts we find. Hamlet calls Denmark a prison while his friends see no such thing: same place, different thinking. Calling a moment a disaster is a judgement, and judgements can be looked at again.",
+     "quote": "There is nothing either good or bad, but thinking makes it so. (Shakespeare, Hamlet, Act 2, Scene 2)"},
     {"label": "Socratic humility", "idea": "Socratic humility: you don't actually know how this will turn out. The anxious mind treats a guess as a certainty."},
     {"label": "A year from now", "idea": "Perspective of time: in a year, most of today's urgent worries won't even be remembered. Ask what will actually matter."},
     {"label": "Self-compassion", "idea": "Self-compassion, in the spirit of the Stoics: you would never speak to a friend the way an anxious mind speaks to you. Be at least as fair to yourself."},
@@ -95,6 +97,8 @@ ideas = [
     {"label": "Shantideva", "idea": "Shantideva: if something can be fixed, there's no need to worry about it; if it can't, worrying won't help."},
     {"label": "The worldly winds", "idea": "The Buddhist 'worldly winds': gain and loss, praise and blame, pleasure and pain all come and go for everyone. Steadiness means not being blown about by them."},
     {"label": "Ajahn Chah's glass", "idea": "Ajahn Chah's 'already broken' glass: loving something while accepting it won't last makes us less afraid of losing it."},
+    {"label": "Krishnamurti's secret", "idea": "Krishnamurti's secret: late in life he told an audience, all leaning in to hear his great teaching, that his secret was simply not minding what happens. That isn't indifference. It means no longer insisting that events go a particular way, which is where most anxiety comes from.",
+    "quote": "Do you want to know what my secret is? You see, I don't mind what happens. (Jiddu Krishnamurti)"},
     # Daoist
     {"label": "The old man's horse", "idea": "The old man's lost horse (a Daoist story from the Huainanzi): good luck or bad luck? We rarely know yet what an event will turn out to mean."},
     {"label": "Laozi on water", "idea": "Laozi on water: it is soft and yielding, yet nothing is better at wearing down what is hard. Gentleness is not weakness."},
